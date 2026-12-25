@@ -2,10 +2,17 @@
 
 A copy of ESPHome's own [`camera_encoder`](https://esphome.io/components/camera/camera_encoder/)
 with one addition: `type: hardware`, which encodes JPEG with the JPEG codec of the ESP32-P4 instead
-of the esp32-camera software encoder. It is the code proposed for ESPHome itself (branch
-[`camera-encoder-hardware`](https://github.com/martijnbuts/esphome_new/tree/camera-encoder-hardware)
-of martijnbuts/esphome_new). Once ESPHome has it, remove `camera_encoder` from
-`external_components` and ESPHome's own copy is used again.
+of the esp32-camera software encoder. It is offered to ESPHome itself as
+[esphome#24762](https://github.com/esphome/esphome/pull/24762), with its documentation in
+[esphome.io#8574](https://github.com/esphome/esphome.io/pull/8574); both were open on 25 December 2026. Once
+ESPHome has it, remove `camera_encoder` from `external_components` and ESPHome's own copy is used again.
+
+The copy here is older than the pull request. What is different there:
+
+- the option `subsampling` is called `chroma_subsampling`, so rename it when you switch;
+- ESP-IDF 5.5.5, or 6.0.1 for version 6, is the minimum, because the JPEG driver of older releases writes past
+  an output buffer that is too small (ESP-IDF 6.1.1, the default of ESPHome-dev, is fine);
+- the output buffer stops growing at 4 bytes per pixel.
 
 Listing it under `external_components` replaces ESPHome's copy for the whole configuration. The
 default type `esp32_camera` works as before.

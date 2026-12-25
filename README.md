@@ -17,7 +17,7 @@ display's microphone to the doorbell's speaker.
 | --- | --- |
 | [`components/jpeg_stream`](components/jpeg_stream) | ESPHome external component: receives an MJPEG stream (or repeated JPEG snapshots) in a background task and decodes every frame onto an LVGL canvas: ESP32-P4 hardware JPEG decoder, or JPEGDEC in software on the ESP32-S3 and other ESP32s. Standalone description and upstream proposal: [components/jpeg_stream/README.md](components/jpeg_stream/README.md) |
 | [`components/lvgl_screenshot`](components/lvgl_screenshot) | ESPHome external component: shows the LVGL screen as a camera in Home Assistant, only when Home Assistant asks for a picture. The JPEG is made by `camera_encoder` in a task of its own: software on every ESP32, or the ESP32-P4's JPEG codec. Standalone description: [components/lvgl_screenshot/README.md](components/lvgl_screenshot/README.md) |
-| [`components/camera_encoder`](components/camera_encoder) | Copy of ESPHome's `camera_encoder` with `type: hardware` for the ESP32-P4's JPEG codec, until ESPHome has it: [components/camera_encoder/README.md](components/camera_encoder/README.md) |
+| [`components/camera_encoder`](components/camera_encoder) | Copy of ESPHome's `camera_encoder` with `type: hardware` for the ESP32-P4's JPEG codec, until ESPHome has it ([esphome#24762](https://github.com/esphome/esphome/pull/24762), open on 25 December 2026): [components/camera_encoder/README.md](components/camera_encoder/README.md) |
 | [`components/go2rtc_talkback`](components/go2rtc_talkback) | ESPHome external component: talk back through a camera; serves the microphone as a WAV and lets go2rtc play it on the camera's two-way audio channel |
 | [`example/doorbell.yaml`](example/doorbell.yaml) | Package with the doorbell page, the scripts, the audio and the fallback to Home Assistant snapshots |
 | [`example/waveshare-p4-7b.yaml`](example/waveshare-p4-7b.yaml) | Complete device configuration for the Waveshare ESP32-P4-WIFI6-Touch-LCD-7B |
@@ -115,6 +115,17 @@ and go2rtc 1.9.15:
   hardware `camera_encoder`, and `go2rtc_talkback`;
 - the author's ESP32-S3 display runs `lvgl_screenshot` with the software encoder;
 - the example configuration and all test configurations validate.
+
+## State of the pull requests for ESPHome
+
+On 25 December 2026:
+
+| Component | State |
+| --- | --- |
+| `camera_encoder` with `type: hardware` | open: [esphome#24762](https://github.com/esphome/esphome/pull/24762), documentation [esphome.io#8574](https://github.com/esphome/esphome.io/pull/8574) |
+| `lvgl_screenshot` | not submitted |
+| `jpeg_stream` (the doorbell video) | not submitted; the open questions are in its [README](components/jpeg_stream/README.md) |
+| `go2rtc_talkback` | not submitted |
 
 ## Credits
 
