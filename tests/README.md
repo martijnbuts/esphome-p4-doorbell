@@ -39,4 +39,4 @@ external_components:
 
 Then `esphome config <file>` validates it and `esphome compile <file>` builds it.
 
-Checked on 28 November 2026 with ESPHome 2026.12.0-dev: all seven files validate.
+Checked on 25 December 2026 with ESPHome 2027.1.0-dev: all 7 files validate.

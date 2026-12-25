@@ -108,13 +108,14 @@ panel instead of the camera's 10 fps (see the
 [Hardware acceleration at a glance](docs/PERFORMANCE.md#hardware-acceleration-at-a-glance).
 Older ESPHome releases are not tested with the current code.
 
-Checked on 28 November 2026 with ESPHome 2026.12.0-dev and ESP-IDF 6.1.1, Home Assistant 2026.11.1
-and go2rtc 1.9.15:
+Checked on 25 December 2026 with ESPHome 2027.1.0-dev (commit `d09d54a773`) and ESP-IDF 6.1.1:
 
-- the author's ESP32-P4 display runs `jpeg_stream` (doorbell stream), `lvgl_screenshot` with the
-  hardware `camera_encoder`, and `go2rtc_talkback`;
-- the author's ESP32-S3 display runs `lvgl_screenshot` with the software encoder;
-- the example configuration and all test configurations validate.
+- all test configurations validate, and the code passes ESPHome's own lint checks;
+- the author's ESP32-P4 display was built and updated with this version: `jpeg_stream` shows the doorbell
+  stream and `lvgl_screenshot` with the hardware `camera_encoder` makes a picture;
+- `go2rtc_talkback` was built into the same firmware, but talking was not tested with this version.
+
+The ESP32-S3 with the software decoder and encoder was last run on 28 November 2026.
 
 ## State of the pull requests for ESPHome
 
