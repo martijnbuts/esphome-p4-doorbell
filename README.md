@@ -60,7 +60,7 @@ external_components:
 camera_encoder:
   type: hardware          # ESP32-P4 JPEG codec
   quality: 85
-  subsampling: "4:4:4"
+  chroma_subsampling: "4:4:4"
 
 lvgl_screenshot:
   name: "Screen"          # becomes camera.<device>_screen in Home Assistant

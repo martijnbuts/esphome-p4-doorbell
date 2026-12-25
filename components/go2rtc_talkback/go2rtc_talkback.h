@@ -77,7 +77,7 @@ class Go2rtcTalkback final : public Component {
   std::string stream_;
   std::string username_;
   std::string password_;
-  std::string own_url_;  // http://<this device>:<port>/talk.wav, set by start()
+  char own_url_[40]{};  // http://<this device>:<port>/talk.wav, set by start()
   std::vector<uint32_t> allowed_ips_;
   uint32_t sample_rate_{16000};
   uint32_t max_duration_{60000};
@@ -94,9 +94,9 @@ class Go2rtcTalkback final : public Component {
   std::atomic<uint32_t> bytes_sent_{0};
   std::atomic<uint32_t> bytes_dropped_{0};
 
-  CallbackManager<void()> streaming_callback_;
-  CallbackManager<void()> stop_callback_;
-  CallbackManager<void()> error_callback_;
+  LazyCallbackManager<void()> streaming_callback_;
+  LazyCallbackManager<void()> stop_callback_;
+  LazyCallbackManager<void()> error_callback_;
 };
 
 }  // namespace esphome::go2rtc_talkback

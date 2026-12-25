@@ -39,10 +39,9 @@ CONFIG_SCHEMA = cv.ENTITY_BASE_SCHEMA.extend(
 ).extend(cv.COMPONENT_SCHEMA)
 
 
-def _final_validate(config: ConfigType) -> ConfigType:
+def _final_validate(config: ConfigType) -> None:
     # Turns on LV_USE_SNAPSHOT in the lv_conf.h that lvgl writes.
     lvgl_defines.add_lv_use("snapshot")
-    return config
 
 
 FINAL_VALIDATE_SCHEMA = _final_validate

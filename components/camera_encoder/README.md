@@ -7,12 +7,12 @@ of the esp32-camera software encoder. It is offered to ESPHome itself as
 [esphome.io#8574](https://github.com/esphome/esphome.io/pull/8574); both were open on 25 December 2026. Once
 ESPHome has it, remove `camera_encoder` from `external_components` and ESPHome's own copy is used again.
 
-The copy here is older than the pull request. What is different there:
+The copy here is that pull request at commit `84ba8b0f3c` (25 December 2026). Changed since the earlier copy:
 
-- the option `subsampling` is called `chroma_subsampling`, so rename it when you switch;
+- the option `subsampling` is now called `chroma_subsampling`, so rename it in your configuration;
 - ESP-IDF 5.5.5, or 6.0.1 for version 6, is the minimum, because the JPEG driver of older releases writes past
   an output buffer that is too small (ESP-IDF 6.1.1, the default of ESPHome-dev, is fine);
-- the output buffer stops growing at 4 bytes per pixel.
+- the output buffer stops growing at 4 bytes per pixel, and the log then suggests a lower quality.
 
 Listing it under `external_components` replaces ESPHome's copy for the whole configuration. The
 default type `esp32_camera` works as before.
@@ -25,13 +25,13 @@ external_components:
 camera_encoder:
   type: hardware
   quality: 85               # 1–100, default 80
-  subsampling: "4:4:4"      # 4:4:4, 4:2:2 or 4:2:0 (default); 4:4:4 keeps coloured text sharp
+  chroma_subsampling: "4:4:4"      # 4:4:4, 4:2:2 or 4:2:0 (default); 4:4:4 keeps coloured text sharp
 ```
 
 | Option | Default | What it does |
 | --- | --- | --- |
 | `quality` | `80` | JPEG quality, 1–100 |
-| `subsampling` | `4:2:0` | How much colour detail is kept: `4:4:4` (all), `4:2:2` or `4:2:0` (smallest images). Grayscale input is always encoded as grayscale |
+| `chroma_subsampling` | `4:2:0` | How much colour detail is kept: `4:4:4` (all), `4:2:2` or `4:2:0` (smallest images). Grayscale input is always encoded as grayscale |
 | `buffer_size` | `65536` | Initial size of the output buffer in bytes |
 | `buffer_expand_size` | `32768` | Bytes added to the output buffer when an image does not fit (`0`: no growth) |
 

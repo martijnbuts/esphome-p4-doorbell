@@ -190,8 +190,8 @@ class JpegStream final : public Component {
   uint32_t refresh_flush_us_{0};  // flush_cb time within the current refresh
   uint32_t flush_us_{0};          // flush_cb time (copy to the display) summed over the window
 
-  CallbackManager<void()> frame_callback_;
-  CallbackManager<void()> error_callback_;
+  LazyCallbackManager<void()> frame_callback_;
+  LazyCallbackManager<void()> error_callback_;
 };
 
 }  // namespace esphome::jpeg_stream

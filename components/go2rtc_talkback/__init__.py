@@ -20,9 +20,10 @@ import ipaddress
 from esphome import automation
 import esphome.codegen as cg
 from esphome.components import esp32, microphone
+from esphome.components.const import CONF_ALLOWED_IPS, CONF_ON_STOP
 import esphome.config_validation as cv
 from esphome.const import (
-    CONF_ID,
+    CONF_MAX_DURATION,
     CONF_MICROPHONE,
     CONF_ON_ERROR,
     CONF_PASSWORD,
@@ -37,9 +38,6 @@ DEPENDENCIES = ["esp32", "network", "microphone"]
 AUTO_LOAD = ["ring_buffer"]
 DOMAIN = "go2rtc_talkback"
 
-CONF_ALLOWED_IPS = "allowed_ips"
-CONF_MAX_DURATION = "max_duration"
-CONF_ON_STOP = "on_stop"
 CONF_ON_STREAMING = "on_streaming"
 CONF_STREAM = "stream"
 
@@ -47,7 +45,7 @@ go2rtc_talkback_ns = cg.esphome_ns.namespace("go2rtc_talkback")
 Go2rtcTalkback = go2rtc_talkback_ns.class_("Go2rtcTalkback", cg.Component)
 
 
-def _validate_base_url(value):
+def _validate_base_url(value: str) -> str:
     value = cv.url(value)
     if not value.startswith("http://"):
         raise cv.Invalid(
@@ -124,8 +122,7 @@ automation.register_apply_condition(
 
 
 async def to_code(config: ConfigType) -> None:
-    var = cg.new_Pvariable(config[CONF_ID])
-    await cg.register_component(var, config)
+    var = await cg.new_component(config)
 
     mic_source = await microphone.microphone_source_to_code(config[CONF_MICROPHONE])
     cg.add(var.set_microphone_source(mic_source))

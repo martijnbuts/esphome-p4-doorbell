@@ -49,7 +49,7 @@ external_components:
 camera_encoder:
   type: hardware
   quality: 85
-  subsampling: "4:4:4"      # keeps small coloured text sharp
+  chroma_subsampling: "4:4:4"      # keeps small coloured text sharp
 
 lvgl_screenshot:
   name: "Screen"

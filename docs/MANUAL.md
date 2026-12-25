@@ -308,7 +308,7 @@ This step adds a camera entity to Home Assistant that shows what the display sho
    camera_encoder:
      type: hardware        # ESP32-P4 only; leave out this line (and camera_encoder above) on other chips
      quality: 85
-     subsampling: "4:4:4"  # keeps small coloured text sharp
+     chroma_subsampling: "4:4:4"  # keeps small coloured text sharp
 
    lvgl_screenshot:
      name: "Screen"

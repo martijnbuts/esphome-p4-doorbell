@@ -29,10 +29,10 @@ class ESP32HardwareJPEGEncoderBuffer final : public camera::EncoderBuffer {
 class ESP32HardwareJPEGEncoder final : public camera::Encoder {
  public:
   /// @param quality Quality of the encoded image (1-100).
-  /// @param sub_sample Chroma subsampling for colour images.
+  /// @param chroma_subsampling Chroma subsampling for color images.
   /// @param output Output buffer, allocated with jpeg_alloc_encoder_mem().
-  ESP32HardwareJPEGEncoder(uint8_t quality, jpeg_down_sampling_type_t sub_sample, camera::EncoderBuffer *output)
-      : output_(output), sub_sample_(sub_sample), quality_(quality) {}
+  ESP32HardwareJPEGEncoder(uint8_t quality, jpeg_down_sampling_type_t chroma_subsampling, camera::EncoderBuffer *output)
+      : output_(output), chroma_subsampling_(chroma_subsampling), quality_(quality) {}
   /// Sets the number of bytes to grow the output buffer by when an image does not fit.
   void set_buffer_expand_size(size_t buffer_expand_size) { this->buffer_expand_size_ = buffer_expand_size; }
   camera::EncoderError encode_pixels(camera::CameraImageSpec *spec, camera::Buffer *pixels) override;
@@ -40,14 +40,16 @@ class ESP32HardwareJPEGEncoder final : public camera::Encoder {
   void dump_config() override;
 
  protected:
-  bool copy_input_(camera::CameraImageSpec *spec, camera::Buffer *pixels);
+  /// Swaps the bytes of an RGB565 frame into rgb565_.
+  /// @return false when there is no memory for the swapped frame.
+  bool swap_rgb565_(const uint8_t *frame, size_t length);
 
   jpeg_encoder_handle_t engine_{nullptr};
   camera::EncoderBuffer *output_;
-  uint8_t *input_{nullptr};
-  size_t input_capacity_{0};
+  uint8_t *rgb565_{nullptr};  // Only allocated for RGB565 frames
+  size_t rgb565_capacity_{0};
   size_t buffer_expand_size_{0};
-  jpeg_down_sampling_type_t sub_sample_;
+  jpeg_down_sampling_type_t chroma_subsampling_;
   uint8_t quality_;
 };
 

@@ -25,10 +25,11 @@ in https://github.com/p1ngb4ck/esphome (engine setup, buffer allocation, recreat
 from esphome import automation
 import esphome.codegen as cg
 from esphome.components import esp32
+from esphome.components.const import CONF_ON_FRAME
 from esphome.components.esp32.const import VARIANT_ESP32P4
 from esphome.components.lvgl.widgets.canvas import lv_canvas_t
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_ON_ERROR, CONF_TIMEOUT, CONF_URL
+from esphome.const import CONF_ON_ERROR, CONF_TIMEOUT, CONF_URL
 from esphome.types import ConfigType
 
 CODEOWNERS = ["@martijnbuts"]
@@ -42,7 +43,6 @@ CONF_MAX_HEIGHT = "max_height"
 CONF_MAX_JPEG_SIZE = "max_jpeg_size"
 CONF_MAX_WIDTH = "max_width"
 CONF_MIN_INTERVAL = "min_interval"
-CONF_ON_FRAME = "on_frame"
 CONF_STATS_INTERVAL = "stats_interval"
 
 DECODER_HARDWARE = "hardware"
@@ -140,8 +140,8 @@ automation.register_apply_condition(
 
 async def to_code(config: ConfigType) -> None:
     canvas = await cg.get_variable(config[CONF_CANVAS])
-    var = cg.new_Pvariable(
-        config[CONF_ID],
+    var = await cg.new_component(
+        config,
         canvas,
         config[CONF_MAX_WIDTH],
         config[CONF_MAX_HEIGHT],
@@ -151,7 +151,6 @@ async def to_code(config: ConfigType) -> None:
         config[CONF_STATS_INTERVAL],
         config[CONF_DECODER] == DECODER_HARDWARE,
     )
-    await cg.register_component(var, config)
     if (url := config.get(CONF_URL)) is not None:
         cg.add(var.set_url(url))
     await automation.build_callback_automations(var, config, _CALLBACK_AUTOMATIONS)
@@ -162,7 +161,6 @@ async def to_code(config: ConfigType) -> None:
 
     if config[CONF_DECODER] == DECODER_HARDWARE:
         cg.add_define("USE_JPEG_STREAM_HW_DECODER")
-        esp32.include_builtin_idf_component("esp_driver_jpeg")
     else:
         cg.add_define("USE_JPEG_STREAM_SW_DECODER")
         # The same JPEGDEC build as runtime_image (online_image), so both can be used together.

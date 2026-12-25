@@ -81,8 +81,9 @@ void JpegStream::dump_config() {
 }
 
 void JpegStream::set_url(const std::string &url) {
-  if (url.size() >= MAX_URL_LENGTH)
+  if (url.size() >= MAX_URL_LENGTH) {
     ESP_LOGW(TAG, "URL is %zu characters; only the first %zu are used", url.size(), MAX_URL_LENGTH - 1);
+  }
   LockGuard guard(this->url_mutex_);
   if (strncmp(url.c_str(), this->url_, sizeof(this->url_) - 1) != 0) {
     strncpy(this->url_, url.c_str(), sizeof(this->url_) - 1);

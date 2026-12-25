@@ -5,6 +5,7 @@
 #include <cinttypes>
 #include <cctype>
 #include <cerrno>
+#include <cstdio>
 #include <cstring>
 
 #include <esp_http_client.h>
@@ -73,20 +74,19 @@ void Go2rtcTalkback::start() {
     return;
 
   // The address go2rtc's ffmpeg fetches the microphone from: the first IPv4 address of this device
-  std::string ip;
+  char ip[network::IP_ADDRESS_BUFFER_SIZE] = "";
   for (auto &addr : network::get_ip_addresses()) {
     if (addr.is_ip4()) {
-      char buf[network::IP_ADDRESS_BUFFER_SIZE];
-      ip = addr.str_to(buf);
+      addr.str_to(ip);
       break;
     }
   }
-  if (ip.empty()) {
+  if (ip[0] == '\0') {
     ESP_LOGW(TAG, "No IPv4 address, cannot talk back");
     this->error_callback_.call();
     return;
   }
-  this->own_url_ = "http://" + ip + ":" + std::to_string(this->port_) + PATH;
+  snprintf(this->own_url_, sizeof(this->own_url_), "http://%s:%u%s", ip, this->port_, PATH);
 
   this->bytes_sent_ = 0;
   this->bytes_dropped_ = 0;
@@ -96,7 +96,7 @@ void Go2rtcTalkback::start() {
   this->start_ms_ = millis();
   this->active_ = true;
   this->mic_source_->start();
-  ESP_LOGI(TAG, "Talking: go2rtc plays %s on stream %s", this->own_url_.c_str(), this->stream_.c_str());
+  ESP_LOGI(TAG, "Talking: go2rtc plays %s on stream %s", this->own_url_, this->stream_.c_str());
   xTaskNotify(this->control_task_handle_, CMD_PLAY, eSetValueWithOverwrite);
 }
 
@@ -215,11 +215,6 @@ static bool send_all(int fd, const uint8_t *data, size_t len) {
   return true;
 }
 
-static void put_le(uint8_t *p, uint32_t value, int bytes) {
-  for (int i = 0; i < bytes; i++)
-    p[i] = (value >> (8 * i)) & 0xFF;
-}
-
 void Go2rtcTalkback::serve_client_(int fd) {
   struct timeval tv{.tv_sec = 2, .tv_usec = 0};
   setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
@@ -253,17 +248,17 @@ void Go2rtcTalkback::serve_client_(int fd) {
   // WAV header for 16-bit mono PCM with an unknown (maximum) length
   uint8_t wav[44];
   memcpy(wav, "RIFF", 4);
-  put_le(wav + 4, 0xFFFFFFFF, 4);
+  put_le32(wav + 4, 0xFFFFFFFF);
   memcpy(wav + 8, "WAVEfmt ", 8);
-  put_le(wav + 16, 16, 4);                      // fmt chunk size
-  put_le(wav + 20, 1, 2);                       // PCM
-  put_le(wav + 22, 1, 2);                       // mono
-  put_le(wav + 24, this->sample_rate_, 4);      // sample rate
-  put_le(wav + 28, this->sample_rate_ * 2, 4);  // byte rate
-  put_le(wav + 32, 2, 2);                       // block align
-  put_le(wav + 34, 16, 2);                      // bits per sample
+  put_le32(wav + 16, 16);                      // fmt chunk size
+  put_le16(wav + 20, 1);                       // PCM
+  put_le16(wav + 22, 1);                       // mono
+  put_le32(wav + 24, this->sample_rate_);      // sample rate
+  put_le32(wav + 28, this->sample_rate_ * 2);  // byte rate
+  put_le16(wav + 32, 2);                       // block align
+  put_le16(wav + 34, 16);                      // bits per sample
   memcpy(wav + 36, "data", 4);
-  put_le(wav + 40, 0xFFFFFFFF, 4);
+  put_le32(wav + 40, 0xFFFFFFFF);
   if (!send_all(fd, (const uint8_t *) HEAD, sizeof(HEAD) - 1) || !send_all(fd, wav, sizeof(wav)))
     return;
 

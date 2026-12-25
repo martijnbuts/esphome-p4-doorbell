@@ -22,6 +22,6 @@ display:
 camera_encoder:
   type: hardware
   quality: 85
-  subsampling: "4:4:4"
+  chroma_subsampling: "4:4:4"
 
 <<: !include common.yaml
